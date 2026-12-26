@@ -29,7 +29,7 @@ header a[aria-current]{opacity:1;box-shadow:inset 0 -2px var(--acc)}
 #deck{--on:#7dffe6;min-height:100dvh;display:flex;flex-direction:column;gap:clamp(16px,3vh,30px);padding:clamp(16px,3vw,44px);color:#cfcfcb;
  background:repeating-linear-gradient(0deg,#ffffff06 0 1px,#0000 1px 3px),linear-gradient(color-mix(in srgb,var(--p1) 3%,#2a2a2c),color-mix(in srgb,var(--p2) 4%,#151516))}
 #deck .glass{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);padding:clamp(16px,2.6vw,36px)}
-#deck .dots{display:block;width:100%;height:auto;overflow:visible;fill:var(--on);filter:drop-shadow(0 0 3px #1fd6b8)}
+#deck .dots{display:block;width:100%;height:auto;overflow:visible}#deck .dots .o{fill:#16302c}#deck .dots .l{fill:var(--on);filter:drop-shadow(0 0 .4px #1fd6b8)}
 #deck .seg .o{stroke:#16302c}#deck .seg .l{stroke:var(--on);filter:drop-shadow(0 0 1.2px #1fd6b8)}
 #freq{width:min(48%,260px)}
 .lamps{display:flex;flex-wrap:wrap;gap:2px 14px}.lamps span{color:#24544c}.lamps .lit{color:var(--on)}.lamps #live.lit{color:var(--acc)}
