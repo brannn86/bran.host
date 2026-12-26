@@ -1,0 +1,12 @@
+---
+interface Props { title: string; current?: 'deck' | 'pedals' | 'notes'; heading?: 'h1' | 'p' }
+const { title, current, heading: Title = 'h1' } = Astro.props;
+const links = [['deck', 'Deck', '/'], ['pedals', 'Pedals', '/pedals/'], ['notes', 'Notes', '/notes/']];
+---
+<header>
+  <Title class="title">{title}</Title>
+  <nav aria-label="Main">
+    {links.map(([id, text, href]) => <a href={href} aria-current={id === current ? 'page' : undefined}>{text}</a>)}
+    <button class="ink" role="switch" aria-label="Purple" aria-checked="false"><i></i></button>
+  </nav>
+</header>

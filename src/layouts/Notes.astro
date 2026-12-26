@@ -1,0 +1,15 @@
+---
+import Base from './Base.astro';
+import Header from './Header.astro';
+
+interface Props { title: string; description: string; heading?: 'h1' | 'p' }
+const { title, description, heading } = Astro.props;
+---
+<Base title={title} description={description}>
+  <section id="notes">
+    <Header title="Notes" current="notes" heading={heading} />
+    <slot />
+    <div id="mini" hidden><span id="now" aria-live="polite"></span><button id="stop">Stop</button></div>
+  </section>
+</Base>
+<script>import '../scripts/mini.js';</script>

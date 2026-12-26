@@ -1,0 +1,10 @@
+---
+import { getCollection } from 'astro:content';
+import Notes from '../../layouts/Notes.astro';
+
+const notes = (await getCollection('notes')).sort((a, b) => +b.data.date - +a.data.date);
+const day = (d: Date) => d.toLocaleDateString('en-GB', { dateStyle: 'long', timeZone: 'UTC' });
+---
+<Notes title="Notes, bran.host" description="Things Bran wrote down.">
+  <ul class="list">{notes.map((n) => <li><a href={`/notes/${n.id}/`}>{n.data.title}</a><time datetime={n.data.date.toISOString().slice(0, 10)}>{day(n.data.date)}</time></li>)}</ul>
+</Notes>

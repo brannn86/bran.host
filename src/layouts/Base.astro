@@ -1,0 +1,36 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import '@fontsource/barlow-semi-condensed/500.css';
+import '@fontsource/barlow-semi-condensed/600.css';
+import '@fontsource/big-shoulders-display/900.css';
+import '@fontsource/courier-prime/400.css';
+import '@fontsource/courier-prime/700.css';
+import '@fontsource/covered-by-your-grace/400.css';
+import '../styles/global.css';
+
+interface Props { title: string; description: string }
+const { title, description } = Astro.props;
+---
+<!doctype html>
+<html lang="en" transition:animate="none">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.svg" />
+    <ClientRouter />
+    <script is:inline>
+      // Before paint, and again after each page swap, which resets <html>.
+      (() => {
+        const ink = () => { try { if (localStorage.getItem('ink') === 'purple') document.documentElement.dataset.ink = 'purple'; } catch {} };
+        ink();
+        document.addEventListener('astro:after-swap', ink);
+      })();
+    </script>
+  </head>
+  <body>
+    <main><slot /></main>
+    <script>import '../scripts/ink.js';</script>
+  </body>
+</html>

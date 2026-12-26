@@ -1,0 +1,32 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Header from '../layouts/Header.astro';
+
+// shortcut: only the first pedal is playable, because each pedal needs its own circuit in scripts/pedals.js.
+const pedals = (await getCollection('pedals')).sort((a, b) => a.data.order - b.data.order);
+const { Content } = await render(pedals[0]);
+---
+<Base title="Pedalboard, bran.host" description="Pedals Bran built, playable in the browser.">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="mix" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="20"><stop offset=".5" style="stop-color:var(--m1)" /><stop offset=".5" style="stop-color:var(--m2)" /></linearGradient></defs></svg>
+  <section id="pedals"><canvas id="wear" aria-hidden="true"></canvas>
+    <div class="guard">
+      <b class="screw" style="left:14px;top:12px"></b><b class="screw" style="right:20px;top:12px"></b><b class="screw" style="left:12px;bottom:12px"></b><b class="screw odd" style="right:26px;bottom:14px"></b>
+      <Header title="Pedalboard" current="pedals" />
+      <div class="glass">
+        <div class="read"><div id="pname" data-text={pedals[0].data.title}></div><div id="pdesc"><Content /></div><canvas id="scope" role="img" aria-label="Oscilloscope showing how the selected diodes clip the wave"></canvas></div>
+        <div class="pic"><canvas id="part" width="240" height="180" role="img" aria-label="Drawing of the pedal"></canvas></div>
+      </div>
+      <div class="slots">{pedals.map((p, i) => <span class:list={{ is: i === 0 }}>{p.data.title}</span>)}<span>Empty, for now</span></div>
+      <div class="pedal">
+        <div class="k"><i></i><input id="dist" type="range" min="0" max="100" aria-label="Distortion" /><span class="tape">distortion</span></div>
+        <div class="k"><i></i><input id="filt" type="range" min="0" max="100" aria-label="Filter, higher is darker" /><span class="tape">filter</span></div>
+        <div class="k"><i></i><input id="vol" type="range" min="0" max="100" aria-label="Volume" /><span class="tape">volume</span></div>
+        <div class="clip"><div class="k"><i></i><input id="sw" type="range" min="0" max="5" aria-label="Clipping switch" /><span class="tape">clipping</span></div><div id="pos"></div></div>
+        <button class="key" id="play" aria-pressed="false">Play riff</button>
+        <div class="stomp"><span class="led on" id="led"></span><button id="stomp" aria-label="Pedal on" aria-pressed="true"></button><span class="tape">on / off</span></div>
+      </div>
+    </div>
+  </section>
+</Base>
+<script>import '../scripts/pedals.js';</script>

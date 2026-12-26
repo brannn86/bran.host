@@ -1,0 +1,19 @@
+---
+import { getCollection, render } from 'astro:content';
+import Notes from '../../layouts/Notes.astro';
+
+export async function getStaticPaths() {
+  return (await getCollection('notes')).map((note) => ({ params: { id: note.id }, props: { note } }));
+}
+const { note } = Astro.props;
+const { Content } = await render(note);
+const { title, date, drawing } = note.data;
+---
+<Notes title={`${title}, bran.host`} description={`${title}. A note by Bran.`} heading="p">
+  <article class:list={{ drawn: drawing }}>
+    <div><h1>{title}</h1><time datetime={date.toISOString().slice(0, 10)}>{date.toLocaleDateString('en-GB', { dateStyle: 'long', timeZone: 'UTC' })}</time></div>
+    {drawing === 'strat' && <canvas id="strat" width="1000" height="1000" role="img" aria-label="Engraved drawing of a worn Stratocaster with a black pickguard. Handwritten notes point out the rosewood-ish fretboard, black pickups, Telecaster knobs, and that it still has issues."></canvas>}
+    <div class="text"><Content /></div>
+  </article>
+</Notes>
+<script>import '../../scripts/strat.js';</script>

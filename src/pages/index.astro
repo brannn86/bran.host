@@ -1,0 +1,32 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Header from '../layouts/Header.astro';
+
+const projects = (await getCollection('projects')).sort((a, b) => a.data.freq - b.data.freq);
+const stations = await Promise.all(projects.map(async (p) => ({ id: p.id, data: p.data, Text: (await render(p)).Content })));
+---
+<Base title="bran.host" description="Things Bran built, fixed and wrote down.">
+  <section id="deck">
+    <Header title="bran.host" current="deck" />
+    <div class="glass">
+      <div class="read">
+        <div class="top"><div id="freq"></div><div class="lamps"><span id="lock">Tuned</span><span id="live">Live</span><span id="snd">Sound</span></div></div>
+        <div id="name" aria-live="polite"></div>
+        <div id="spec" aria-hidden="true"></div>
+        <div aria-hidden="true"><div class="vu" id="L"></div><div class="vu" id="R"></div></div>
+      </div>
+      <div class="pic">
+        <canvas id="dpic" width="240" height="180" role="img" aria-label="Project picture"></canvas>
+        <div id="desc">{stations.map(({ id, data, Text }) => <div data-station={JSON.stringify({ id, ...data })}><Text /></div>)}</div>
+        <p id="now" aria-live="polite"></p>
+      </div>
+    </div>
+    <div class="ctl">
+      <div class="k"><i></i><input id="dvol" type="range" min="0" max="100" value="60" aria-label="Volume" /><span>Volume</span></div>
+      <input id="tune" class="tune" type="range" min="87" max="108" step="0.1" value="88.1" aria-label="Tune between projects" />
+      <div class="keys"><button class="key" id="prev">Previous</button><button class="key" id="next">Next</button><button class="key" id="col" aria-pressed="false">Colour</button><button class="key" id="power" aria-pressed="false">Sound</button></div>
+    </div>
+  </section>
+</Base>
+<script>import '../scripts/deck.js';</script>
