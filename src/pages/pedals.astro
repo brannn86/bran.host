@@ -22,7 +22,7 @@ const { Content } = await render(pedals[0]);
         <div class="k"><i></i><input id="dist" type="range" min="0" max="100" aria-label="Distortion" /><span class="tape">distortion</span></div>
         <div class="k"><i></i><input id="filt" type="range" min="0" max="100" aria-label="Filter, higher is darker" /><span class="tape">filter</span></div>
         <div class="k"><i></i><input id="vol" type="range" min="0" max="100" aria-label="Volume" /><span class="tape">volume</span></div>
-        <div class="clip"><div class="k"><i></i><input id="sw" type="range" min="0" max="5" aria-label="Clipping switch" /><span class="tape">clipping</span></div><div id="pos"></div></div>
+        <div class="clip"><div class="k"><i></i><input id="sw" data-wheel="1" type="range" min="0" max="5" aria-label="Clipping switch" /><span class="tape">clipping</span></div><div id="pos"></div></div>
         <button class="key" id="play" aria-pressed="false">Play riff</button>
         <div class="stomp"><span class="led on" id="led"></span><button id="stomp" aria-label="Pedal on" aria-pressed="true"></button><span class="tape">on / off</span></div>
       </div>

@@ -11,7 +11,7 @@ const stations = await Promise.all(projects.map(async (p) => ({ id: p.id, data: 
     <Header title="bran.host" current="deck" />
     <div class="glass">
       <div class="read">
-        <div class="top"><div id="freq"></div><div class="lamps"><span id="lock">Tuned</span><span id="live">Live</span><span id="snd">Sound</span></div></div>
+        <div class="top"><div id="freq"></div><div class="side"><div id="volbar" aria-hidden="true"></div><div class="lamps"><span id="lock">Tuned</span><span id="live">Live</span><span id="snd">Sound</span></div></div></div>
         <div id="name" aria-live="polite"></div>
         <div id="spec" aria-hidden="true"></div>
         <div aria-hidden="true"><div class="vu" id="L"></div><div class="vu" id="R"></div></div>
@@ -25,7 +25,14 @@ const stations = await Promise.all(projects.map(async (p) => ({ id: p.id, data: 
     <div class="ctl">
       <div class="k"><i></i><input id="dvol" type="range" min="0" max="100" value="60" aria-label="Volume" /><span>Volume</span></div>
       <input id="tune" class="tune" type="range" min="87" max="108" step="0.1" value="88.1" aria-label="Tune between projects" />
-      <div class="keys"><button class="key" id="prev">Previous</button><button class="key" id="next">Next</button><button class="key" id="col" aria-pressed="false">Colour</button><button class="key" id="power" aria-pressed="false">Sound</button></div>
+      <div class="keys">
+        <button class="key" id="prev" aria-label="Previous project" title="Previous project"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h3v14H4zM20 5v14L8 12z"/></svg></button>
+        <button class="key" id="power" aria-label="Play sound" title="Play sound" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16l14-8z"/></svg></button>
+        <button class="key" id="stop" aria-label="Stop sound" title="Stop sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v14H5z"/></svg></button>
+        <button class="key" id="next" aria-label="Next project" title="Next project"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 5h3v14h-3zM4 5v14l12-7z"/></svg></button>
+        <button class="key" id="col" aria-label="Colour picture" title="Colour picture" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="5.5" fill="#d3231f"/><circle cx="7.5" cy="15.5" r="5.5" fill="#1c8a4a"/><circle cx="16.5" cy="15.5" r="5.5" fill="#2456c8"/></svg></button>
+      </div>
+      <div class="k"><i></i><input id="ftune" data-wheel="2" type="range" min="87" max="108" step="0.1" value="88.1" aria-label="Tuning knob" /><span>Tuning</span></div>
     </div>
   </section>
 </Base>

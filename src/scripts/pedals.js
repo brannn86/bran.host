@@ -33,7 +33,7 @@ function scope(){const c=$('scope');if(!c)return;const w=c.width=c.clientWidth*d
  x.shadowColor=d.c;x.shadowBlur=10*st.vol*devicePixelRatio;x.lineJoin='round';L(x,g,2.6*devicePixelRatio,...pts);if(live)requestAnimationFrame(scope)}
 function stop(){if(src){src.stop();src=null;$('play').textContent='Play riff';$('play').setAttribute('aria-pressed',false);scope()}}
 function set(){const d=now(),r=document.documentElement.style;r.setProperty('--m1',d.c);r.setProperty('--m2',d.d||d.c);$('pedals').style.setProperty('--on',d.c);
- for(const k of['dist','filt','vol'])turn($(k),st[k]);$('sw').value=st.sw;$('sw').previousElementSibling.style.setProperty('--r',st.sw*40-100+'deg');$('sw').setAttribute('aria-valuetext',D[st.sw].t);
+ for(const k of['dist','filt','vol']){$(k).value=st[k]*100;turn($(k),st[k])}$('sw').value=st.sw;$('sw').previousElementSibling.style.setProperty('--r',st.sw*40-100+'deg');$('sw').setAttribute('aria-valuetext',D[st.sw].t);
  [...$('pos').children].forEach((b,i)=>b.setAttribute('aria-pressed',i==st.sw));$('led').classList.toggle('on',st.on);$('stomp').setAttribute('aria-pressed',st.on);sound();pedalArt();if(!src||still)scope()}
 const pick=i=>{st.sw=i;save('diode',i);set()};
 

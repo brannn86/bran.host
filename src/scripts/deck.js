@@ -14,6 +14,7 @@ function deck() {
   if (name !== shown) { dots($('name'), shown = name, 13); for (const q of P) q.el.hidden = !on || q !== p; }
   $('lock').className = on ? 'lit' : ''; $('live').className = on && p.stream ? 'lit' : ''; $('snd').className = S.power ? 'lit' : '';
   $('tune').setAttribute('aria-valuetext', f.toFixed(1) + ', ' + name);
+  $('ftune').value = f; turn($('ftune'), (f - 87) / 7); $('ftune').setAttribute('aria-valuetext', f.toFixed(1) + ', ' + name); // 7 MHz per sweep, so it spins like a real tuner
   const x = new ImageData(240, 180), o = x.data, [a, b, c] = p.rgb;
   for (let n = 0; n < 43200; n++) {
     const v = p.lum[n] * sig + Math.random() * (1 - sig), q = n * 4;
@@ -24,6 +25,14 @@ function deck() {
   $('dpic').getContext('2d').putImageData(x, 0, 0);
   mix(); clearTimeout(timer); timer = setTimeout(settle, 250);
 }
+
+function volume() {
+  turn($('dvol'), S.vol);
+  $('volbar').firstChild.textContent = 'Vol ' + Math.round(S.vol * 100);
+  [...$('volbar').querySelectorAll('i')].forEach((e, i) => e.className = i < Math.round(S.vol * 20) ? 'lit' : '');
+}
+
+function power(v) { setPower(v); $('power').setAttribute('aria-pressed', v); deck(); }
 
 function seek(s) {
   const l = s > 0 ? P.filter((p) => p.freq > S.freq + .05) : P.filter((p) => p.freq < S.freq - .05).reverse(), to = (l[0] || P[s > 0 ? 0 : P.length - 1]).freq;
@@ -66,13 +75,15 @@ document.addEventListener('astro:page-load', () => {
   }
   $('spec').innerHTML = '<i></i>'.repeat(24);
   for (const k of 'LR') $(k).innerHTML = `<span>${k}</span>` + '<i></i>'.repeat(16);
-  $('tune').value = S.freq; $('dvol').value = S.vol * 100; turn($('dvol'), S.vol);
+  $('tune').value = S.freq; $('dvol').value = S.vol * 100;
+  $('volbar').innerHTML = '<span></span>' + Array.from({ length: 20 }, (_, i) => `<i style="height:${20 + i * 80 / 19}%"></i>`).join(''); volume();
   $('col').setAttribute('aria-pressed', colour); $('power').setAttribute('aria-pressed', S.power);
   $('tune').oninput = () => { cancelAnimationFrame(raf); deck(); };
+  $('ftune').oninput = () => { $('tune').value = $('ftune').value; $('tune').oninput(); };
   $('prev').onclick = () => seek(-1); $('next').onclick = () => seek(1);
   $('col').onclick = () => { colour = !colour; $('col').setAttribute('aria-pressed', colour); deck(); };
-  $('power').onclick = () => { setPower(!S.power); $('power').setAttribute('aria-pressed', S.power); deck(); };
-  $('dvol').oninput = () => { S.vol = $('dvol').value / 100; turn($('dvol'), S.vol); mix(); };
+  $('power').onclick = () => power(!S.power); $('stop').onclick = () => power(false);
+  $('dvol').oninput = () => { S.vol = $('dvol').value / 100; volume(); mix(); };
   say(S.now); levels(); deck();
 });
 document.addEventListener('astro:before-swap', () => cancelAnimationFrame(raf));
