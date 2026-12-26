@@ -32,7 +32,9 @@ function tv(o, { lum, rgb: [a, b, c] }, sig) {
     }
   }
 }
-setInterval(() => { if ($('deck') && colour && S.sig < 1 && !still && !document.hidden) picture(); }, 40);
+// The snow moves whenever the signal is weak. The dots step at half the speed, so they read as characters and not a blur.
+let frame = 0;
+setInterval(() => { if ($('deck') && S.sig < 1 && !still && !document.hidden && (colour || ++frame % 2)) picture(); }, 40);
 
 function deck() {
   if (!$('deck')) return;
