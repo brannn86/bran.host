@@ -49,6 +49,14 @@ function seek(s) {
   go();
 }
 
+// Glow, 0 to 1: where this moment sits between the recent quietest and loudest, so every song pulses.
+let lo = 0, hi = .02, heard = null;
+const lv = { deck: 0, L: 0, R: 0 };
+function glow(id, to) {
+  lv[id] += (to - lv[id]) * (to > lv[id] ? .6 : .22); // quick to light, slower to fade
+  $(id).style.setProperty('--lv', (still && S.power ? .3 : lv[id]).toFixed(2));
+}
+
 // Meters read the real sound. With sound off they idle low.
 const bins = new Uint8Array(1024), wave = new Float32Array(2048);
 function levels() {
@@ -60,13 +68,25 @@ function levels() {
   [...$('spec').children].forEach((e, i) => {
     let v = .14 + .07 * Math.sin(t + i * .5);
     if (on) { const hz = A.x.sampleRate / 2048, a = Math.floor(50 * 240 ** (i / 24) / hz), b = Math.max(a + 1, Math.ceil(50 * 240 ** ((i + 1) / 24) / hz)); v = Math.max(...bins.subarray(a, b)) / 255; }
-    e.style.setProperty('--h', Math.round(v * 100) + '%');
+    e.style.setProperty('--v', v.toFixed(2));
   });
+  if (heard !== S.on) { heard = S.on; lo = 0; hi = .02; }
+  hi = Math.max(.02, hi * .99);
+  let loud = 0;
   for (const k of 'LR') {
-    let n = 2;
-    if (on) { A[k.toLowerCase()].getFloatTimeDomainData(wave); n = Math.max(0, (20 * Math.log10(Math.sqrt(wave.reduce((a, v) => a + v * v, 0) / 2048) + 1e-6) + 42) / 2.4); }
+    let n = 2, to = 0;
+    if (on) {
+      A[k.toLowerCase()].getFloatTimeDomainData(wave);
+      const rms = Math.sqrt(wave.reduce((a, v) => a + v * v, 0) / 2048);
+      n = Math.max(0, (20 * Math.log10(rms + 1e-6) + 42) / 2.4);
+      hi = Math.max(hi, rms); lo = Math.min(rms, lo + (rms - lo) * .02);
+      to = (rms - lo) / Math.max(hi - lo, hi * .4); // the floor keeps steady hiss from flickering
+      loud = Math.max(loud, to);
+    }
+    glow(k, to);
     [...$(k).querySelectorAll('i')].forEach((e, i) => e.className = i < n ? 'lit' : '');
   }
+  glow('deck', loud);
 }
 setInterval(() => { if ($('deck') && !document.hidden && !(still && !S.power)) levels(); }, 60);
 
