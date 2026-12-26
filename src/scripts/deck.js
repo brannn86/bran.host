@@ -1,4 +1,4 @@
-import { $, still, hex, B, turn, shade, seg, dots, tonebox, amp, clipper, life } from './common.js';
+import { $, still, hex, B, turn, shade, seg7, dots, tonebox, amp, clipper, life } from './common.js';
 import { S, A, mix, settle, setPower, say } from './player.js';
 
 const DRAW = { tonebox, amp, clipper, life };
@@ -10,7 +10,10 @@ function deck() {
   if (!$('deck')) return;
   const f = S.freq = +$('tune').value, p = near(), off = Math.abs(p.freq - f), on = off < .3, sig = S.sig = Math.max(0, 1 - off / 1.3), name = on ? p.title : 'No signal';
   S.on = on ? p : null;
-  seg($('freq'), f.toFixed(1), 4);
+  seg7($('freq'), f.toFixed(1), 5);
+  $('scale').querySelectorAll('i').forEach((e, i) => { const d = Math.abs(i - Math.round((f - 87) * 4)); e.className = d ? d < 2 ? 'near' : '' : 'lit'; });
+  $('scale').querySelectorAll('b').forEach((e, i) => e.className = on && P[i] === p ? 'lit' : '');
+  [...$('signal').children].forEach((e, i) => e.className = sig > i / 5 ? 'lit' : '');
   if (name !== shown) { dots($('name'), shown = name, 13); for (const q of P) q.el.hidden = !on || q !== p; }
   $('lock').className = on ? 'lit' : ''; $('live').className = on && p.stream ? 'lit' : ''; $('snd').className = S.power ? 'lit' : '';
   $('tune').setAttribute('aria-valuetext', f.toFixed(1) + ', ' + name);
@@ -32,7 +35,7 @@ function volume() {
   [...$('volbar').querySelectorAll('i')].forEach((e, i) => e.className = i < Math.round(S.vol * 20) ? 'lit' : '');
 }
 
-function power(v) { setPower(v); $('power').setAttribute('aria-pressed', v); deck(); }
+function power(v) { setPower(v); $('power').setAttribute('aria-pressed', v); deck(); levels(); }
 
 function seek(s) {
   const l = s > 0 ? P.filter((p) => p.freq > S.freq + .05) : P.filter((p) => p.freq < S.freq - .05).reverse(), to = (l[0] || P[s > 0 ? 0 : P.length - 1]).freq;
@@ -49,6 +52,9 @@ function seek(s) {
 // Meters read the real sound. With sound off they idle low.
 const bins = new Uint8Array(1024), wave = new Float32Array(2048);
 function levels() {
+  // Tape counter: only real audio has a position, the placeholder loops don't
+  const s = S.power && A && !A.el.paused ? Math.floor(A.el.currentTime) : -1, c = s < 0 ? '--:--' : [s / 60 % 100, s % 60].map((v) => String(Math.floor(v)).padStart(2, 0)).join(':');
+  if ($('time').dataset.t !== c) seg7($('time'), $('time').dataset.t = c, 5);
   const on = S.power && A, t = performance.now() / 900;
   if (on) A.an.getByteFrequencyData(bins);
   [...$('spec').children].forEach((e, i) => {
@@ -73,6 +79,9 @@ document.addEventListener('astro:page-load', () => {
     img.onload = () => { const s = Math.min(400 / img.width, 300 / img.height), w = img.width * s, h = img.height * s; p.lum = shade((c) => c.drawImage(img, 200 - w / 2, 150 - h / 2, w, h)); deck(); };
     img.src = p.image;
   }
+  // 85 bars, one per 0.25 MHz, with MHz numbers below and project numbers above
+  const at = (f) => `style="left:${(.5 + (f - 87) * 4) / .85}%"`;
+  $('scale').innerHTML = '<i></i>'.repeat(85) + [88, 92, 96, 100, 104, 108].map((f) => `<span ${at(f)}>${f}</span>`).join('') + P.map((p, i) => `<b ${at(p.freq)}>${i + 1}</b>`).join('');
   $('spec').innerHTML = '<i></i>'.repeat(24);
   for (const k of 'LR') $(k).innerHTML = `<span>${k}</span>` + '<i></i>'.repeat(16);
   $('tune').value = S.freq; $('dvol').value = S.vol * 100;

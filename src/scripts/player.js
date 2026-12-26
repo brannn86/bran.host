@@ -56,7 +56,7 @@ async function title() {
 export function mix() {
   if (!A) return;
   const to = (n, v) => n.gain.setTargetAtTime(v, A.x.currentTime, .04);
-  to(A.sig, S.sig * S.sig); to(A.noise, (1 - S.sig) * .07); to(A.out, S.power ? S.vol ** 1.6 * 1.4 : 0);
+  to(A.sig, S.sig * S.sig); to(A.noise, (1 - S.sig) * .07); to(A.out, S.power ? S.vol ** 1.6 * .9 : 0);
 }
 export function settle() { if (A) station(S.power ? S.on : null); }
 export function setPower(v) { S.power = v; if (v && !A) audio(); if (v) A.x.resume(); mix(); settle(); }
