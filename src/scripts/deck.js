@@ -6,6 +6,34 @@ let P = [], colour = false, shown = '', raf = 0, timer = 0;
 
 const near = () => P.reduce((b, q) => Math.abs(q.freq - S.freq) < Math.abs(b.freq - S.freq) ? q : b);
 
+function picture() {
+  const x = new ImageData(240, 180), o = x.data, p = near(), sig = S.sig;
+  if (colour) tv(o, p, sig);
+  else for (let n = 0; n < 43200; n++) {
+    const v = p.lum[n] * sig + Math.random() * (1 - sig), q = n * 4, k = v ** .8 - .045 > (B[((n / 240 | 0) & 3) * 4 + (n % 240 & 3)] + .5) / 16;
+    o[q] = k ? 125 : 4; o[q + 1] = k ? 255 : 8; o[q + 2] = k ? 230 : 7; o[q + 3] = 255;
+  }
+  $('dpic').getContext('2d').putImageData(x, 0, 0);
+}
+
+// Colour picture on an analogue TV. As the signal drops, lines slip sideways and grey snow takes over.
+function tv(o, { lum, rgb: [a, b, c] }, sig) {
+  const bad = 1 - sig, t = still ? 0 : performance.now() / 1000, roll = t * 45 % 300 - 60;
+  for (let y = 0; y < 180; y++) {
+    const slip = Math.round(bad * (7 * Math.sin(y / 11 + t * 5) + (Math.random() - .5) * 8));
+    const line = (.85 + Math.random() * .3) * (1 - .4 * Math.exp(-(((y - roll) / 22) ** 2))); // uneven lines, plus a soft dark bar rolling down
+    let snow = Math.random();
+    for (let w = 0; w < 240; w++) {
+      const n = y * 240 + w, q = n * 4, v = lum[y * 240 + Math.min(239, Math.max(0, w + slip))];
+      snow = snow * .3 + Math.random() * .7; // each grain smears a little to the right
+      const g = Math.max(0, snow - .22) * 340 * line;
+      for (let i = 0; i < 3; i++) o[q + i] = (v < .5 ? a[i] + (b[i] - a[i]) * v * 2 : b[i] + (c[i] - b[i]) * (v * 2 - 1)) * sig + g * bad;
+      o[q + 3] = 255;
+    }
+  }
+}
+setInterval(() => { if ($('deck') && colour && S.sig < 1 && !still && !document.hidden) picture(); }, 40);
+
 function deck() {
   if (!$('deck')) return;
   const f = S.freq = +$('tune').value, p = near(), off = Math.abs(p.freq - f), on = off < .3, sig = S.sig = Math.max(0, 1 - off / 1.3), name = on ? p.title : 'No signal';
@@ -18,14 +46,7 @@ function deck() {
   $('lock').className = on ? 'lit' : ''; $('live').className = on && p.stream ? 'lit' : ''; $('snd').className = S.power ? 'lit' : '';
   $('tune').setAttribute('aria-valuetext', f.toFixed(1) + ', ' + name);
   $('ftune').value = f; turn($('ftune'), (f - 87) / 7); $('ftune').setAttribute('aria-valuetext', f.toFixed(1) + ', ' + name); // 7 MHz per sweep, so it spins like a real tuner
-  const x = new ImageData(240, 180), o = x.data, [a, b, c] = p.rgb;
-  for (let n = 0; n < 43200; n++) {
-    const v = p.lum[n] * sig + Math.random() * (1 - sig), q = n * 4;
-    if (colour && on) for (let i = 0; i < 3; i++) o[q + i] = v < .5 ? a[i] + (b[i] - a[i]) * v * 2 : b[i] + (c[i] - b[i]) * (v * 2 - 1);
-    else { const k = v ** .8 - .045 > (B[((n / 240 | 0) & 3) * 4 + (n % 240 & 3)] + .5) / 16; o[q] = k ? 125 : 4; o[q + 1] = k ? 255 : 8; o[q + 2] = k ? 230 : 7; }
-    o[q + 3] = 255;
-  }
-  $('dpic').getContext('2d').putImageData(x, 0, 0);
+  picture();
   mix(); clearTimeout(timer); timer = setTimeout(settle, 250);
 }
 
