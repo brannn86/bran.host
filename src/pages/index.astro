@@ -11,7 +11,7 @@ const stations = await Promise.all(projects.map(async (p) => ({ id: p.id, data: 
     <Header title="bran.host" current="deck" />
     <div class="glass">
       <div class="read">
-        <div class="top"><div id="freq"></div><div class="unit"><span>FM</span><span>MHz</span></div><div id="volbar" aria-hidden="true"></div></div>
+        <div class="top"><div id="freq"></div><div class="unit"><span>FM</span><i aria-hidden="true">AM</i><i aria-hidden="true">SW</i><i aria-hidden="true">LW</i><span>MHz</span><i aria-hidden="true">kHz</i></div><div id="volbar" aria-hidden="true"></div></div>
         <div class="lamps"><span id="lock">Tuned</span><span id="live">Live</span><span id="snd">Sound</span><div id="signal" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><div id="time" aria-hidden="true"></div></div>
         <div id="name" aria-live="polite"></div>
         <div aria-hidden="true"><div id="spec"></div><div class="hz"><span>50</span><span>200</span><span>800</span><span>3k</span><span>12k Hz</span></div></div>

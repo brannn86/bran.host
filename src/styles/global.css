@@ -28,7 +28,7 @@ header a[aria-current]{opacity:1;box-shadow:inset 0 -2px var(--acc)}
  background:repeating-linear-gradient(0deg,#ffffff06 0 1px,#0000 1px 3px),linear-gradient(color-mix(in srgb,var(--p1) 3%,#2a2a2c),color-mix(in srgb,var(--p2) 4%,#151516))}
 #deck .glass{--off:#16302c;--amber:#ffc65c;--glow:0 0 7px #1fd6b8a0;background:linear-gradient(115deg,#ffffff0c 0 22%,#0000 22.2%),repeating-linear-gradient(0deg,#0000 0 54px,#ffd9a012 54px 55px),radial-gradient(ellipse at 50% 40%,#07211d,#040605 75%);grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);padding:clamp(16px,2.6vw,36px)}
 #deck .dots{display:block;width:100%;height:auto;overflow:visible}#deck .dots .o{fill:#16302c}#deck .dots .l{fill:var(--on);filter:drop-shadow(0 0 .4px #1fd6b8)}
-#freq{flex:none;width:min(48%,260px)}.unit{flex:1;display:grid;align-self:stretch;align-content:space-between;line-height:1;text-shadow:var(--glow)}
+#freq{flex:none;width:min(48%,260px)}.unit{flex:1 0 auto;display:grid;grid-template-columns:auto 1fr;gap:0 12px;align-self:stretch;align-content:space-between;line-height:1}.unit span{text-shadow:var(--glow)}.unit i{font-style:normal;color:#24544c}
 /* CRT: moulded bezel, then a bulging tube with scanlines, dark edges and a window reflection */
 .crt{padding:4% 5.5%;border-radius:22px;background:linear-gradient(160deg,#4a4a4c,#29292b 30%,#1b1b1d 75%,#2c2c2e);box-shadow:0 0 0 2px #000,inset 0 2px 1px #8a8a8c,inset 0 -3px 3px #000a,0 8px 18px #000}
 .crt div{position:relative;overflow:hidden;border-radius:7%/9%;background:#040807;box-shadow:0 0 0 5px #0a0a0b,0 0 0 6px #000,0 2px 0 6px #666,0 0 26px 4px #1fd6b83d}
@@ -86,8 +86,8 @@ article h1{font:900 clamp(48px,6vw,84px)/.9 "Big Shoulders Display",Impact,sans-
 
 @media(max-width:860px){
  #deck .glass,#pedals .glass,article.drawn{grid-template-columns:minmax(0,1fr)}article.drawn canvas{grid-column:1;grid-row:auto}
- .ctl{grid-template:"scale scale" "vol tune" "keys keys"/1fr 1fr}.unit{flex:none}
- #volbar{position:relative;flex-basis:90px;height:52px;gap:2px}#volbar svg{position:absolute;top:0;left:0}
+ .ctl{grid-template:"scale scale" "vol tune" "keys keys"/1fr 1fr}.unit{flex:none;gap:0 7px;font-size:15px}.top{gap:12px}
+ #volbar{position:relative;flex-basis:70px;height:52px;gap:1px}#volbar svg{position:absolute;top:0;left:0}
  #pedals{padding:12px}.guard{border-radius:18px 26px 20px 34px;padding:36px 14px 26px}.pedal{justify-content:space-around}
  .clip{width:100%;justify-content:center;gap:12px}#pos button{padding:0 7px}header a{padding:0 9px}
 }
