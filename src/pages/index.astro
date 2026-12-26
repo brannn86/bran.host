@@ -18,7 +18,7 @@ const stations = await Promise.all(projects.map(async (p) => ({ id: p.id, data: 
         <div aria-hidden="true"><div class="vu" id="L"></div><div class="vu" id="R"></div></div>
       </div>
       <div class="pic">
-        <canvas id="dpic" width="240" height="180" role="img" aria-label="Project picture"></canvas>
+        <div class="crt"><div><canvas id="dpic" width="240" height="180" role="img" aria-label="Project picture"></canvas></div></div>
         <div id="desc">{stations.map(({ id, data, Text }) => <div data-station={JSON.stringify({ id, ...data })}><Text /></div>)}</div>
         <p id="now" aria-live="polite"></p>
       </div>
