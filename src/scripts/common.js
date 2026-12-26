@@ -26,6 +26,10 @@ const G={0:0x3f,1:6,2:0xdb,3:0xcf,4:0xe6,5:0xed,6:0xfd,7:7,8:0xff,9:0xef,A:0xf7,
 function seg(el,txt,n){const ch=[];for(const k of txt.toUpperCase())k=='.'?ch[ch.length-1][1]=1:ch.push([k,0]);while(ch.length<n)n>5?ch.push([' ',0]):ch.unshift([' ',0]);let o='',l='';
  ch.forEach(([k,d],i)=>{S.forEach(([a,b,c,e],s)=>{const q=`M${a+i*15} ${b}L${c+i*15} ${e}`;(G[k]||0)>>s&1?l+=q:o+=q});if(d)l+=`M${12.6+i*15} 19h1.6`});
  el.innerHTML=`<svg class="seg" viewBox="-1 -1 ${n*15+1} 22" role="img" aria-label="${txt}" fill="none" stroke-width="1.6"><g transform="skewX(-5) translate(1.6)"><path class="o" d="${o}"/><path class="l" d="${l}"/></g></svg>`}
+// 5x7 dot matrix. Each character is 5 columns of hex, top dot is the lowest bit. From space to ~
+const D='0000000000 00005f0000 0007000700 147f147f14 242a7f2a12 2313086462 3649562050 0008070300 001c224100 0041221c00 2a1c7f1c2a 08083e0808 0080703000 0808080808 0000606000 2010080402 3e5149453e 00427f4000 7249494946 2141494d33 1814127f10 2745454539 3c4a494931 4121110907 3649494936 464949291e 0000140000 0040340000 0008142241 1414141414 0041221408 0201590906 3e415d594e 7c1211127c 7f49494936 3e41414122 7f4141413e 7f49494941 7f09090901 3e41415173 7f0808087f 00417f4100 2040413f01 7f08142241 7f40404040 7f021c027f 7f0408107f 3e4141413e 7f09090906 3e4151215e 7f09192946 2649494932 03017f0103 3f4040403f 1f2040201f 3f4038403f 6314081463 0304780403 6151494543 007f414141 0204081020 004141417f 0402010204 4040404040 0003070800 2054545478 7f44444438 3844444428 384444447f 3854545418 00087e0902 18a4a4a47c 7f08040478 00447d4000 2040403d00 7f10284400 00417f4000 7c04780478 7c08040478 3844444438 fc24242418 18242424fc 7c08040408 4854545424 04043f4424 3c4040207c 1c2040201c 3c4030403c 4428102844 1ca0a0a07c 4464544c44 0008364100 0000770000 0041360800 0201020402'.split(' ');
+function dots(el,txt,n){let d='';[...txt].forEach((k,i)=>(D[k.charCodeAt(0)-32]||D[31]).match(/../g).forEach((h,x)=>{for(let y=0;y<8;y++)if(parseInt(h,16)>>y&1)d+=`M${i*6+x} ${y}h.68v.68h-.68z`}));
+ el.innerHTML=`<svg class="dots" viewBox="-.3 -.3 ${n*6-.7} 8.3" role="img" aria-label="${txt}"><path d="${d}"/></svg>`}
 // Plucked string loop. seq: midi notes (0 = rest), iv: notes stacked on each, ring: steps a note lasts
 function pluck(sr,seq,iv,step,ring,muted=()=>0){const out=new Float32Array(Math.round(seq.length*step*sr));
  seq.forEach((m,s)=>m&&iv.forEach((v,j)=>{const len=Math.round(sr/(440*Math.pow(2,(m+v-69)/12))),b=Float32Array.from({length:len},()=>rnd()*2-1),dur=Math.round(step*ring*sr),t=Math.round((s*step+j*.004)*sr),fade=muted(s)?.965:.998;
@@ -33,4 +37,4 @@ function pluck(sr,seq,iv,step,ring,muted=()=>0){const out=new Float32Array(Math.
   for(let k=0;k<dur;k++){const q=k%len,x=b[q];b[q]=(x+b[(q+1)%len])*.5*fade;out[(t+k)%out.length]+=x*Math.min(1,(dur-k)/600)}}));
  const pk=out.reduce((a,x)=>Math.max(a,Math.abs(x)),0);return out.map(x=>x/pk*.35)}
 
-export {$,still,T,rnd,hex,B,save,load,ink,turn,L,O,R,shade,seg,pluck,reseed,tonebox,pedal,amp,clipper,life};
+export {$,still,T,rnd,hex,B,save,load,ink,turn,L,O,R,shade,seg,dots,pluck,reseed,tonebox,pedal,amp,clipper,life};

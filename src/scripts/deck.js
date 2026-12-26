@@ -1,4 +1,4 @@
-import { $, still, hex, B, turn, shade, seg, tonebox, amp, clipper, life } from './common.js';
+import { $, still, hex, B, turn, shade, seg, dots, tonebox, amp, clipper, life } from './common.js';
 import { S, A, mix, settle, setPower, say } from './player.js';
 
 const DRAW = { tonebox, amp, clipper, life };
@@ -11,7 +11,7 @@ function deck() {
   const f = S.freq = +$('tune').value, p = near(), off = Math.abs(p.freq - f), on = off < .3, sig = S.sig = Math.max(0, 1 - off / 1.3), name = on ? p.title : 'No signal';
   S.on = on ? p : null;
   seg($('freq'), f.toFixed(1), 4);
-  if (name !== shown) { seg($('name'), shown = name, 13); for (const q of P) q.el.hidden = !on || q !== p; }
+  if (name !== shown) { dots($('name'), shown = name, 13); for (const q of P) q.el.hidden = !on || q !== p; }
   $('lock').className = on ? 'lit' : ''; $('live').className = on && p.stream ? 'lit' : ''; $('snd').className = S.power ? 'lit' : '';
   $('tune').setAttribute('aria-valuetext', f.toFixed(1) + ', ' + name);
   const x = new ImageData(240, 180), o = x.data, [a, b, c] = p.rgb;
