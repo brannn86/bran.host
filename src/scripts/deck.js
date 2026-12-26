@@ -31,7 +31,7 @@ function deck() {
 
 function volume() {
   turn($('dvol'), S.vol);
-  $('volbar').firstChild.textContent = 'Vol ' + Math.round(S.vol * 100);
+  $('volbar').firstChild.setAttribute('class', S.vol > 0 ? 'lit' : '');
   [...$('volbar').querySelectorAll('i')].forEach((e, i) => e.className = i < Math.round(S.vol * 20) ? 'lit' : '');
 }
 
@@ -85,7 +85,7 @@ document.addEventListener('astro:page-load', () => {
   $('spec').innerHTML = '<i></i>'.repeat(24);
   for (const k of 'LR') $(k).innerHTML = `<span>${k}</span>` + '<i></i>'.repeat(16);
   $('tune').value = S.freq; $('dvol').value = S.vol * 100;
-  $('volbar').innerHTML = '<span></span>' + Array.from({ length: 20 }, (_, i) => `<i style="height:${20 + i * 80 / 19}%"></i>`).join(''); volume();
+  $('volbar').innerHTML = '<svg viewBox="0 0 24 24"><path d="M2 8.5h4.5L13 3v18l-6.5-5.5H2z"/><path d="M16 8.5q3 3.5 0 7M19 5.5q5.5 6.5 0 13" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>' + Array.from({ length: 20 }, (_, i) => `<i style="height:${20 + i * 80 / 19}%"></i>`).join(''); volume();
   $('col').setAttribute('aria-pressed', colour); $('power').setAttribute('aria-pressed', S.power);
   $('tune').oninput = () => { cancelAnimationFrame(raf); deck(); };
   $('ftune').oninput = () => { $('tune').value = $('ftune').value; $('tune').oninput(); };
