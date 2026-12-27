@@ -1,58 +1,68 @@
-import {$,still,T,rnd,hex,B,save,load,turn,L,shade,seg,pluck,reseed,pedal} from './common.js';
+import {$,still,T,save,load,turn,L,pluck} from './common.js';
 import {setPower} from './player.js';
 
 // vp/vn: forward voltage for each half of the wave. n: how sharp the corner is.
 const D=[
- {t:'2 red LEDs',vp:1.7,vn:1.7,n:8,c:'#ff3b2a'},{t:'2 silicon',vp:.6,vn:.6,n:5,c:'#ffa51f'},{t:'2 Schottky',vp:.25,vn:.25,n:5,c:'#bfe4ff'},
- {t:'2 germanium',vp:.3,vn:.3,n:1.6,c:'#ffe9b8'},{t:'Silicon + LED',vp:.6,vn:1.7,n:6,c:'#ffa51f',d:'#ff3b2a'},{t:'Booster',boost:1,vp:4.5,vn:4.5,n:12,c:'#7dffe6'}];
+ {t:'2 red LEDs',vp:1.7,vn:1.7,n:8,say:'Two red LEDs. Loud and open, with lots of crunch.'},
+ {t:'2 silicon',vp:.6,vn:.6,n:5,say:'Two silicon diodes. The classic RAT sound.'},
+ {t:'2 Schottky',vp:.25,vn:.25,n:5,say:'Two Schottky diodes. They clip almost right away, so it gets thick and squashed.'},
+ {t:'2 germanium',vp:.3,vn:.3,n:1.6,say:'Two germanium diodes. Soft corners, a bit fuzzy.'},
+ {t:'Silicon + LED',vp:.6,vn:1.7,n:6,say:'One silicon, one red LED. Each half of the wave clips differently.'},
+ {t:'Booster',boost:1,vp:4.5,vn:4.5,n:12,say:'No diodes at all. It just gets louder.'}];
 const clip=(x,d)=>{const v=x<0?d.vn:d.vp;return x/Math.pow(1+Math.pow(Math.abs(x)/v,d.n),1/d.n)};
 const makeup=d=>.35*Math.pow(Math.max(d.vp,d.vn),-.6);
 console.assert(D.every(d=>clip(50,d)<=d.vp+1e-9&&clip(-50,d)>=-d.vn-1e-9),'clip exceeds diode voltage');
-const st={dist:.62,filt:.14,vol:.55,sw:Math.min(5,Math.max(0,+load('diode')||0)),on:true},CLEAN={vp:4.5,vn:4.5,n:12,c:'#8d8d86'},plum=shade(pedal);
+const st={dist:.62,filt:.14,vol:.55,sw:Math.min(5,Math.max(0,+load('diode')||0)),on:false},CLEAN={vp:4.5,vn:4.5,n:12};
 const now=()=>st.on?D[st.sw]:CLEAN;
 // The boost setting has far less gain, so it stays mostly clean.
 const drive=()=>st.on?Math.pow(10,st.dist*(now().boost?1.6:2.7)):1;
-function pedalArt(){const x=new ImageData(240,180),o=x.data,d=now(),dist=st.on?st.dist:0,g=1+dist*3.2*(d.boost?.4:1),vm=Math.min(1.7,Math.max(d.vp,d.vn)),c1=hex(d.c),c2=hex(d.d||d.c);
- // The picture goes through the same clipping curve as the sound, then gets dithered.
- for(let n=0;n<43200;n++){const X=n%240,Y=n/240|0,u=clip((plum[n]+(Math.random()-.5)*dist*.16-.45)*g*1.7,d)/vm*.5+.5,k=plum[n]>.05&&u-.03>(B[(Y&3)*4+(X&3)]+.5)/16,c=Y<90?c1:c2;o[n*4]=k?c[0]:5;o[n*4+1]=k?c[1]:4;o[n*4+2]=k?c[2]:4;o[n*4+3]=255}
- $('part').getContext('2d').putImageData(x,0,0);$('part').style.filter=st.on?`blur(${(Math.max(0,st.filt-.2)*2+(st.sw==3?.7:0)).toFixed(2)}px)`:''}
+// RAT filter values: 1.5k + 100k pot into 3.3nF, so turning it up makes it darker.
+const cutoff=()=>st.on?Math.min(18000,1/(T*(1500+100000*st.filt)*3.3e-9)):18000;
 
-// Sound: clean riff -> gain -> diodes -> filter -> volume
+// Sound: clean riff -> gain -> diodes -> filter -> volume. The scope listens after the filter.
 const RIFF=[40,40,40,43,43,45,45,45, 40,40,40,47,47,45,43,43, 40,40,40,43,43,45,45,45, 48,48,48,47,47,45,43,42];
-let ac,N,src,buf=new Float32Array(2048);
+let ac,N,src,raf,lv=0,lo=9,hi=0,buf=new Float32Array(2048);
 function curve(d){return Float32Array.from({length:8193},(_,i)=>clip((i/4096-1)*4.5,d))}
 function chain(){ac=new AudioContext();const w=pluck(ac.sampleRate,RIFF,[0,7,12],60/172/2,1.02,s=>s%8==1||s%8==2),b=ac.createBuffer(1,w.length,ac.sampleRate);b.copyToChannel(w,0);const bq=(t,f)=>{const n=ac.createBiquadFilter();n.type=t;n.frequency.value=f;return n};
- N={b,hp:bq('highpass',110),g:ac.createGain(),slew:bq('lowpass',9000),ws:ac.createWaveShaper(),dc:bq('highpass',30),lp:bq('lowpass',3000),v:ac.createGain(),an:ac.createAnalyser(),cab:bq('lowpass',5200)};N.ws.oversample='4x';N.an.fftSize=2048;
- N.hp.connect(N.g).connect(N.slew).connect(N.ws);N.ws.connect(N.an);N.ws.connect(N.dc).connect(N.lp).connect(N.cab).connect(N.v).connect(ac.destination)}
+ N={b,hp:bq('highpass',110),g:ac.createGain(),slew:bq('lowpass',9000),ws:ac.createWaveShaper(),dc:bq('highpass',30),lp:bq('lowpass',3000),v:ac.createGain(),see:bq('lowpass',3000),an:ac.createAnalyser(),cab:bq('lowpass',5200)};N.ws.oversample='4x';N.an.fftSize=2048;
+ // The scope has its own filter, before the DC block, so an uneven wave still lines up with the diode voltages.
+ N.hp.connect(N.g).connect(N.slew).connect(N.ws);N.ws.connect(N.see).connect(N.an);N.ws.connect(N.dc).connect(N.lp).connect(N.cab).connect(N.v).connect(ac.destination)}
 function sound(){if(!N)return;const d=now(),t=ac.currentTime,to=(p,v)=>p.setTargetAtTime(v,t,.02);to(N.g.gain,drive()/4.5);to(N.slew.frequency,st.on?16000-st.dist*11000:16000);if(N.d!=d)N.ws.curve=curve(N.d=d);
- // RAT filter values: 1.5k + 100k pot into 3.3nF, so turning it up makes it darker.
- to(N.lp.frequency,st.on?Math.min(18000,1/(T*(1500+100000*st.filt)*3.3e-9)):18000);to(N.v.gain,st.on?(d.boost?Math.min(.14,.5*Math.pow(st.vol,1.5)):makeup(d)*Math.pow(st.vol,1.5)):.5)}
-function scope(){const c=$('scope');if(!c)return;const w=c.width=c.clientWidth*devicePixelRatio,h=c.height=c.clientHeight*devicePixelRatio,x=c.getContext('2d'),d=now(),amp=h*.44/Math.pow(4.5,.4)*Math.pow(Math.max(d.vp,d.vn),-.6),live=src&&!still;if(!w)return;
- x.setLineDash([6,8]);for(const v of[d.vp,-d.vn])L(x,'#ffffff55',devicePixelRatio,[0,h/2-v*amp],[w,h/2-v*amp]);x.setLineDash([]);let s=0;if(live){N.an.getFloatTimeDomainData(buf);while(s<900&&!(buf[s]<0&&buf[s+1]>=0))s++}
- const g=x.createLinearGradient(0,0,0,h);g.addColorStop(.5,d.c);g.addColorStop(.5,d.d||d.c);const pts=[];for(let i=0;i<=400;i++){const v=live?buf[s+Math.round(i*2.6)]||0:clip(Math.sin(i/400*T*3)*.35*drive()*.6,d);pts.push([i/400*w,h/2-Math.max(-4.5,Math.min(4.5,v))*amp])}
- x.shadowColor=d.c;x.shadowBlur=10*st.vol*devicePixelRatio;x.lineJoin='round';L(x,g,2.6*devicePixelRatio,...pts);if(live)requestAnimationFrame(scope)}
-function stop(){if(src){src.stop();src=null;$('play').textContent='Play riff';$('play').setAttribute('aria-pressed',false);scope()}}
-function set(){const d=now(),r=document.documentElement.style;r.setProperty('--m1',d.c);r.setProperty('--m2',d.d||d.c);$('pedals').style.setProperty('--on',d.c);
- for(const k of['dist','filt','vol']){$(k).value=st[k]*100;turn($(k),st[k])}$('sw').value=st.sw;$('sw').previousElementSibling.style.setProperty('--r',st.sw*40-100+'deg');$('sw').setAttribute('aria-valuetext',D[st.sw].t);
- [...$('pos').children].forEach((b,i)=>b.setAttribute('aria-pressed',i==st.sw));$('led').classList.toggle('on',st.on);$('stomp').setAttribute('aria-pressed',st.on);sound();pedalArt();if(!src||still)scope()}
+ to(N.lp.frequency,cutoff());to(N.see.frequency,cutoff());to(N.v.gain,st.on?(d.boost?Math.min(.14,.5*Math.pow(st.vol,1.5)):makeup(d)*Math.pow(st.vol,1.5)):.5)}
+
+function scope(){const c=$('scope');if(!c)return;const dpr=devicePixelRatio,w=Math.round(c.clientWidth*dpr),x=c.getContext('2d'),d=now(),live=src&&!still,mid=w/2;if(!w)return;if(c.width!=w)c.width=c.height=w;
+ // Volts to pixels. Each diode gets its own range so all six fill the screen; volume scales it.
+ const amp=st.on?w*.33/Math.pow(4.5,.4)*Math.pow(Math.max(d.vp,d.vn),-.6)*(.35+.75*st.vol):w*.5,pts=[];
+ // The old trace fades instead of vanishing, like phosphor.
+ x.fillStyle=live?'#04110ab0':'#04110a';x.fillRect(0,0,w,w);
+ if(st.on){x.setLineDash([5*dpr,7*dpr]);for(const v of[d.vp,-d.vn])L(x,'#b7ffcf66',dpr,[0,mid-v*amp],[w,mid-v*amp]);x.setLineDash([])}
+ if(live){N.an.getFloatTimeDomainData(buf);let s=0,a=0;while(s<900&&!(buf[s]<0&&buf[s+1]>=0))s++;for(let i=0;i<=400;i++){const v=buf[s+Math.round(i*.75)]||0;a+=Math.abs(v)/400;pts.push([i/400*w,mid-v*amp])}
+  // Distortion squashes the level, so the eye follows it between its own recent low and high.
+  hi=Math.max(a,hi-(hi-lo)*.025);lo=Math.min(a,lo+(hi-lo)*.025);lv+=((a-lo)/(hi-lo+1e-3)-lv)*.3}
+ else{lv=0;const a=1-Math.exp(-T*cutoff()/53000);for(let i=-400,y=0;i<=400;i++){y+=(clip(Math.sin(i/400*T*3)*(st.on?.21*drive():.3),d)-y)*a;if(i>=0)pts.push([i/400*w,mid-y*amp])}}
+ $('six').style.setProperty('--lv',lv.toFixed(2));
+ x.lineJoin='round';x.shadowColor='#2bff7a';x.shadowBlur=9*dpr;L(x,'#7dffa8',2.4*dpr,...pts);x.shadowBlur=0;cancelAnimationFrame(raf);if(live)raf=requestAnimationFrame(scope)}
+
+const label=(t,on)=>{const b=$('play');b.lastElementChild.textContent=t;b.setAttribute('aria-pressed',on);b.querySelector('path').setAttribute('d',on?'M5 5h14v14H5z':'M6 4l14 8-14 8z')};
+function stop(){if(src){src.stop();src=null;label('Play riff',false);scope()}}
+function set(){const d=D[st.sw];hi=0;lo=9; // new sound, new range
+ for(const k of['dist','filt','vol']){$(k).value=st[k]*100;turn($(k),st[k])}
+ $('sw').value=st.sw;$('sw').previousElementSibling.style.setProperty('--r',st.sw*40-100+'deg');$('sw').setAttribute('aria-valuetext',d.t);
+ [...$('pos').children].forEach((b,i)=>b.setAttribute('aria-pressed',i==st.sw));
+ $('six').classList.toggle('off',!st.on);$('stomp').setAttribute('aria-pressed',st.on);$('mode').textContent=st.on?d.t:'Bypass';
+ const say=st.on?d.say:"It's off. Step on the silver switch.";if($('note').textContent!=say)$('note').textContent=say;sound();if(!src||still)scope()}
 const pick=i=>{st.sw=i;save('diode',i);set()};
 
-// Worn paint: chips down to primer and wood, clustered on the edges and corners
-function wear(){const c=$('wear'),w=c.width=c.clientWidth,h=c.height=c.clientHeight,x=c.getContext('2d');if(!w)return;reseed(11);const blob=(X,Y,r,f)=>{x.fillStyle=f;x.beginPath();for(let i=0;i<13;i++){const a=i/13*T,q=r*(.55+rnd()*.7);x.lineTo(X+Math.cos(a)*q*1.5,Y+Math.sin(a)*q)}x.fill()};
- const flake=(e,t,len,dep)=>{const pts=[[0,-9]];for(let i=0;i<=16;i++)pts.push([i/16*len,dep*Math.sin(i/16*Math.PI)*(.45+rnd()*.75)]);pts.push([len,-9]);const at=(u,v)=>e==0?[t*w+u,v]:e==1?[t*w+u,h-v]:e==2?[v,t*h+u]:[w-v,t*h+u];
-  for(const[f,g]of[['#0007',2.5],['#d9cdb4',0],['#b98a55',-3.5]]){x.fillStyle=f;x.beginPath();pts.forEach(([u,v])=>x.lineTo(...at(u,v<0?v:Math.max(-2,v+g))));x.fill()}};
- for(let i=0;i<(w+h)/75;i++){const e=i%4;flake(e,rnd()*1.05-.05,50+rnd()*230,5+rnd()*rnd()*24)}
- for(const e of[0,1])for(const t of[-.02,.93])flake(e,t,w*.1,34);
- for(let i=0;i<(w+h)/40;i++){const e=rnd()*4|0,o=rnd()*30,t=rnd();blob(e<2?t*w:e==2?o:w-o,e<2?(e?h-o:o):t*h,1+rnd()*2.6,'#d9cdb4')}
- for(let i=0;i<40;i++)L(x,'#0005',1,[rnd()*w,rnd()*h],[rnd()*w,rnd()*h].map((v,j)=>v*.02+(j?h:w)*rnd()))}
+// The cable hangs from the output jack to the scope, wherever the layout puts them.
+function cable(){const s=$('pedals').getBoundingClientRect(),at=e=>{const r=e.getBoundingClientRect();return[r.x+r.width/2-s.x,r.y+r.height/2-s.y]},[a,b]=at($('out')),[p,q]=at($('bnc')),six=$('six').getBoundingClientRect(),right=six.right-s.x,top=six.y-s.y;
+ const d=p>right?`M${a} ${b}C${a} ${top-70} ${a+90} ${top-44} ${(a+right)/2} ${top-42}S${right+26} ${top-50} ${right+26} ${top+60}S${p-90} ${q} ${p} ${q}`:`M${a} ${b}C${a} ${b-70} ${p} ${q+70} ${p} ${q}`;
+ for(const e of $('cable').children)e.setAttribute('d',d)}
 
 let ro;
 document.addEventListener('astro:page-load',()=>{if(!$('pedals'))return;setPower(false);
- $('play').onclick=()=>{if(src)return stop();if(!ac)chain();ac.resume();src=ac.createBufferSource();src.buffer=N.b;src.loop=true;src.connect(N.hp);sound();src.start();$('play').textContent='Stop';$('play').setAttribute('aria-pressed',true);scope()};
- $('pos').innerHTML=D.map((d,i)=>`<button data-i="${i}" style="--c:${d.c};--d:${d.d||d.c}">${d.t}</button>`).join('');
+ $('play').onclick=()=>{if(src)return stop();if(!ac)chain();ac.resume();src=ac.createBufferSource();src.buffer=N.b;src.loop=true;src.connect(N.hp);sound();src.start();label('Stop',true);scope()};
  $('pos').onclick=e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.i)};$('sw').oninput=()=>pick(+$('sw').value);
  for(const k of['dist','filt','vol'])$(k).oninput=()=>{st[k]=$(k).value/100;set()};
  $('stomp').onclick=()=>{st.on=!st.on;set()};
- seg($('pname'),$('pname').dataset.text,12);
- set();ro=new ResizeObserver(()=>{wear();if(!src)scope()});ro.observe($('pedals'))});
+ set();ro=new ResizeObserver(()=>{cable();if(!src)scope()});ro.observe($('pedals'));ro.observe($('six'))});
 document.addEventListener('astro:before-swap',()=>{if(!$('pedals'))return;stop();ro.disconnect()});

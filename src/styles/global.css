@@ -18,7 +18,6 @@ header a[aria-current]{opacity:1;box-shadow:inset 0 -2px var(--acc)}
 .keys{display:flex;gap:6px}
 .glass{flex:1;display:grid;gap:clamp(16px,2.6vw,40px);background:linear-gradient(115deg,#ffffff0c 0 22%,#0000 22.2%),#040605;border:3px solid #000;border-radius:6px;box-shadow:0 1px 0 #555,inset 0 0 50px #000;color:var(--on)}
 .read{display:flex;flex-direction:column;justify-content:space-between;gap:18px}.pic{align-self:center}.pic canvas{aspect-ratio:4/3;image-rendering:pixelated}
-.seg{display:block;width:100%;height:auto;overflow:visible}.seg .o{stroke:#ffffff12}
 .top{display:flex;gap:16px;align-items:end;justify-content:space-between}
 .k{display:grid;justify-items:center;gap:8px;position:relative}
 .k i{width:78px;height:78px;cursor:grab;touch-action:none;border-radius:50%;transform:rotate(var(--r));background:linear-gradient(#111,#111) 50% 5px/4px 21px no-repeat,radial-gradient(circle at 50% 50%,#f4f4f4 0 20%,#8d8d8d 48%,#e9e9e9 52%,#555 57%,#0000 58%),repeating-conic-gradient(#eee 0 3deg,#666 3deg 6deg);box-shadow:0 0 0 2px #000}
@@ -59,25 +58,52 @@ header a[aria-current]{opacity:1;box-shadow:inset 0 -2px var(--acc)}
 .ctl .key:active,.ctl .key[aria-pressed=true]{transform:translateY(6px);box-shadow:0 2px #6b6b69,inset 0 5px 7px #0005}
 .ctl .key svg{width:24px;fill:currentColor}#power[aria-pressed=true]{color:var(--p1)}
 
-#pedals{--on:#ff3b2a;position:relative;min-height:100dvh;padding:clamp(14px,2.4vw,34px);background:linear-gradient(120deg,var(--p1),var(--p2));display:grid}
-#wear{position:absolute;inset:0;height:100%}
-.guard{position:relative;display:flex;flex-direction:column;gap:clamp(12px,2vh,20px);padding:clamp(18px,2.2vw,32px);background:linear-gradient(150deg,#262626,#101010 45%,#191919);border-radius:26px 44px 30px 60px;box-shadow:inset 0 0 0 2px #000,inset 0 0 0 4px #8b8b86,0 6px 14px #0009}
-.screw{position:absolute;width:15px;height:15px;border-radius:50%;background:linear-gradient(35deg,#0000 44%,#222 44% 56%,#0000 56%),radial-gradient(#eee,#777)}
-.screw.odd{background:linear-gradient(100deg,#0000 44%,#3a2500 44% 56%,#0000 56%),radial-gradient(#ffd97a,#93661a);width:19px;height:19px}
-#pedals header .title{font:900 46px/.9 "Big Shoulders Display",Impact,sans-serif;color:#eee}
-#pedals .glass{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);padding:clamp(14px,1.9vw,26px)}
-#pedals .seg .l{stroke:url(#mix);filter:drop-shadow(0 0 1.4px var(--on))}
-#pdesc{font-size:18px}#scope{height:clamp(110px,22vh,200px);background:#ffffff08}
-.slots{display:flex;gap:8px;flex-wrap:wrap}.slots span{padding:0 18px;line-height:44px;border-radius:3px;border:1px dashed #666;color:#999}.slots .is{border:0;line-height:46px;background:#e2d6ae;color:#111}
-.pedal{display:flex;flex-wrap:wrap;gap:16px clamp(16px,2.6vw,40px);align-items:center;justify-content:space-between}
-.tape{display:inline-block;padding:3px 14px 1px;background:#e2d6ae;color:#1b1a17;font:23px/1.15 "Covered By Your Grace",cursive;clip-path:polygon(0 8%,2% 0,98% 4%,100% 30%,98.5% 60%,100% 96%,2% 100%,1% 60%);transform:rotate(-1.2deg)}
-.clip{display:flex;gap:18px;align-items:center}.clip .k i{background:linear-gradient(#fff,#fff) 50% 4px/4px 26px no-repeat,radial-gradient(#3a3a3a,#111)}
-#pos{display:grid;grid-template-columns:repeat(2,auto);gap:2px 6px}
-#pos button{min-height:36px;padding:0 10px;text-align:left;border-radius:3px;white-space:nowrap}#pos button::before{content:"";display:inline-block;width:10px;height:10px;margin-right:8px;border-radius:50%;background:linear-gradient(var(--c) 50%,var(--d) 50%)}
-#pos [aria-pressed=true]{background:#e2d6ae;color:#111}
-.stomp{display:grid;justify-items:center;gap:8px}.stomp button{width:86px;height:86px;border-radius:50%;background:radial-gradient(circle at 42% 34%,#fff,#aaa 28%,#6b6b6b 46%,#0000 47%),conic-gradient(#ddd,#777,#eee,#666,#ddd,#777,#ddd);box-shadow:0 5px 0 #000,0 8px 16px #000}
-.stomp button:active{transform:translateY(4px);box-shadow:0 1px 0 #000}
-.led{width:14px;height:14px;border-radius:50%;background:#4a0b08;box-shadow:0 0 0 3px #999}.led.on{background:#ff4a36;box-shadow:0 0 0 3px #999,0 0 18px 5px #f30}
+/* Pedalboard: rough black carpet, the 666, a bench scope and a torn note */
+#pedals{position:relative;min-height:100dvh;padding:clamp(14px,1.8vw,28px) clamp(16px,3vw,44px) 40px;display:grid;grid-template:"head head" auto "six bench" auto "six paper" 1fr/auto minmax(0,1fr);gap:24px clamp(36px,5vw,84px);
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55 .8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .75 0 0 0 0 .72 0 0 0 0 .7 .9 0 0 0 -.38'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='.42'/%3E%3C/svg%3E"),radial-gradient(ellipse at 30% 45%,#2c2a2a,#131213 75%)}
+#pedals header{grid-area:head}#pedals header .title{font:900 46px/.9 "Big Shoulders Display",Impact,sans-serif;color:#eee}
+.dymo{display:inline-block;padding:.28em .5em .24em .72em;background:linear-gradient(#3a3838,#1b1a1b 20%,#0f0f10);color:#ece9e0;font-weight:600;line-height:1;letter-spacing:.24em;text-transform:uppercase;white-space:nowrap;text-shadow:0 0 3px #fff6;box-shadow:0 2px 5px #0009;border-radius:1px}
+
+/* Everything on the pedal is placed in % and sized in cqw, so it scales as one object. */
+.six{grid-area:six;position:relative;align-self:start;container-type:inline-size;width:clamp(400px,calc((100dvh - 190px)*.762),46vw);aspect-ratio:1020/1338;margin-top:52px;font-family:"Covered By Your Grace",cursive;color:#16131a}
+.case{position:absolute;inset:0;background:url(/art/666-red.webp) 0/100% 100%;filter:drop-shadow(0 14px 16px #000c) drop-shadow(0 3px 2px #000);transition:filter .25s}
+[data-ink=purple] .case{background-image:url(/art/666-purple.webp)}
+.six.off .case{filter:drop-shadow(0 14px 16px #000c) drop-shadow(0 3px 2px #000) saturate(.6) brightness(.72)}
+.jack{position:absolute;top:-2.6%;width:9.5%;height:4%;transform:translateX(-50%);border-radius:3px 3px 0 0;background:repeating-linear-gradient(#0000 0 2px,#0006 2px 4px),linear-gradient(90deg,#4d4a4f,#d8d4da 35%,#8d8890 70%,#3b383d)}
+.six .dymo{position:absolute;top:1.4%;transform:translateX(-50%) rotate(-1deg);font:600 4.7cqw/1 "Barlow Semi Condensed",sans-serif}.six .dymo:nth-of-type(2){transform:translateX(-50%) rotate(1deg)}
+.six .k{position:absolute;transform:translate(-50%,-50%);aspect-ratio:1;display:block}
+.six .strat{width:32.4%}.six .plain{width:27.6%}.six .rotary{width:20.4%}
+.six .k i{display:block;width:100%;height:100%;background:none;box-shadow:none}.six .k svg{display:block;width:100%}.six .k input{height:100%}
+/* The knob turns, the light on it does not. */
+.six .k::before{content:"";position:absolute;inset:2%;border-radius:50%;box-shadow:1.4cqw 2.4cqw 2.6cqw #0009,0 0 0 .4cqw #000}
+.six .k::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 32% 24%,#ffffff4d,#fff0 42%),linear-gradient(135deg,#fff2,#0000 45%,#0007)}
+.six .strat::after{background:radial-gradient(circle at 50% 50%,#0000 60.5%,#0007 61.5% 63%,#0000 67%),radial-gradient(circle at 34% 28%,#ffffff70,#fff0 38%),linear-gradient(135deg,#fff2,#0000 45%,#0007);background-size:100% 100%}
+.strat text{text-anchor:middle;font:600 15px "Barlow Semi Condensed",sans-serif;fill:#cfcad0}.strat .cap{font-size:28px;letter-spacing:.04em;fill:#262328}
+.sixes{position:absolute;left:10%;top:37%;width:19.6%;overflow:visible;fill:none;stroke:#16131a;stroke-width:24;stroke-linecap:round;stroke-linejoin:round}
+.modes{position:absolute;left:64.5%;top:37%;width:31%;height:51.5%;display:grid}
+.modes button{min-height:0;padding:0;display:flex;align-items:center;gap:1.4cqw;text-align:left;font-size:9cqw;line-height:1;-webkit-text-stroke:.22cqw}
+.modes span{flex:none;width:8.6cqw;height:8.6cqw;display:grid;place-items:center;border:.7cqw solid #0000;border-radius:48% 52% 45% 55%/55% 46% 54% 45%}
+.modes button:hover span{border-color:#16131a55}.modes [aria-pressed=true] span{border-color:var(--p1);transform:rotate(-6deg)}
+.six :focus-visible{outline-color:#16131a}.six .k:has(:focus-visible) i{outline-color:#16131a}
+.eye{position:absolute;left:47.7%;top:62%;width:21%;transform:translate(-50%,-58.8%);fill:none;stroke:#16131a;stroke-width:9;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.eye path{vector-effect:non-scaling-stroke;stroke-width:.8cqw}.eye g{transition:transform .16s}.off .lid{transform:scaleY(.04)}.off .lash{transform:scaleY(-.42)}
+.led{position:absolute;left:47.7%;top:62%;width:7.4%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 38% 32%,#fff 0 7%,#ff8d7d 16%,#ff2a18 46%,#b30d06);box-shadow:0 0 calc(2cqw + var(--lv,0)*5cqw) calc(.4cqw + var(--lv,0)*1.6cqw) rgb(255 40 20/calc(.45 + var(--lv,0)*.5));transition:transform .16s,opacity .16s}
+.off .led{transform:translate(-50%,-50%) scaleY(0);opacity:0}
+#stomp{position:absolute;left:49.8%;top:78.4%;width:25%;aspect-ratio:1;min-height:0;padding:0;transform:translate(-50%,-50%);border-radius:50%;box-shadow:.8cqw 1.6cqw 2.4cqw #0009}
+#stomp svg{display:block;width:100%}#stomp .cap{transition:transform .06s}#stomp:active .cap{transform:scale(.92)}
+
+.bench{grid-area:bench;justify-self:start;width:min(100%,560px);margin-top:20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(16px,2.4vw,32px);align-items:center;padding:clamp(14px,1.8vw,24px);border-radius:8px;background:repeating-linear-gradient(92deg,#0000 0 3px,#ffffff08 3px 4px),linear-gradient(160deg,#8c9088,#6d716b 60%,#575b56);box-shadow:inset 0 1px #c9ccc4,inset 0 -3px 4px #0006,0 0 0 2px #0b0b0b,0 16px 24px #000b}
+.tube{position:relative;width:min(100%,38dvh);min-width:150px;justify-self:center;aspect-ratio:1;border-radius:50%;overflow:hidden;border:clamp(8px,1vw,13px) solid #161716;background:#04110a;box-shadow:0 0 0 2px #3c3f3b,0 1px 0 3px #b9bdb4}
+.tube canvas{height:100%}
+/* graticule, then the curved glass */
+.tube::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;background:radial-gradient(ellipse 46% 26% at 34% 16%,#ffffff2b,#fff0),radial-gradient(circle,#0000 55%,#000a 72%),linear-gradient(#8fffb82e,#8fffb82e) 50%/100% 1px no-repeat,linear-gradient(#8fffb82e,#8fffb82e) 50%/1px 100% no-repeat,repeating-linear-gradient(#8fffb816 0 1px,#0000 1px 12.5%),repeating-linear-gradient(90deg,#8fffb816 0 1px,#0000 1px 12.5%)}
+.panel{display:grid;gap:clamp(18px,3vh,34px);justify-items:start}.panel .dymo{font-size:clamp(14px,1.25vw,18px);letter-spacing:.14em;transform:rotate(-1.2deg)}
+#bnc{width:30px;height:30px;border-radius:50%;background:radial-gradient(#111 0 22%,#d9d5cc 24% 34%,#1a1a1a 36% 50%,#bdb9b0 52%)}
+.panel .key{display:flex;align-items:center;gap:10px;height:52px;padding:0 20px 0 16px;font-weight:600}.panel .key svg{width:22px;fill:currentColor}
+.paper{grid-area:paper;position:relative;align-self:start;justify-self:start;max-width:560px;margin-left:clamp(0px,2vw,34px);padding:30px 40px 36px 38px;transform:rotate(1.3deg);filter:drop-shadow(0 8px 9px #000b);color:#1c1a26;font:26px/32px "Covered By Your Grace",cursive;isolation:isolate}
+.paper div{position:absolute;inset:0;z-index:-1;background:#fbf8f0}.paper div+div{background:linear-gradient(90deg,#0000 21px,#c8161b55 21px 22px,#0000 22px),repeating-linear-gradient(#0000 0 31px,#5a86b03d 31px 32px),linear-gradient(170deg,#ece3cc,#dfd3b6)}
+.paper h2{font:inherit;font-size:60px;line-height:64px;margin-top:-12px;-webkit-text-stroke:1px}#note{margin-top:32px;min-height:64px;color:var(--print)}
+#cable{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:none;stroke-linecap:round}#cable path{stroke:#0009;stroke-width:13;transform:translate(3px,8px)}#cable path+path{stroke:#18171a;stroke-width:11;transform:none}#cable path+path+path{stroke:#6d6a72;stroke-width:2.5;transform:translate(-2px,-2px)}
 
 #notes{min-height:100dvh;padding:clamp(16px,3vw,44px);background:#fff;color:#111}
 #notes :focus-visible{outline-color:#000}#notes header a[aria-current]{box-shadow:inset 0 -2px var(--print)}
@@ -90,9 +116,13 @@ article h1{font:900 clamp(48px,6vw,84px)/.9 "Big Shoulders Display",Impact,sans-
 #mini{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:4px clamp(16px,3vw,44px);background:#111;color:#ffc65c}#mini span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#mini button{color:#fff;padding:0 14px}#mini :focus-visible{outline-color:#fff;outline-offset:-4px}
 
 @media(max-width:860px){
- #deck .glass,#pedals .glass,article.drawn{grid-template-columns:minmax(0,1fr)}article.drawn canvas{grid-column:1;grid-row:auto}
+ #deck .glass,article.drawn{grid-template-columns:minmax(0,1fr)}article.drawn canvas{grid-column:1;grid-row:auto}
  .ctl{grid-template:"scale scale" "vol tune" "keys keys"/1fr 1fr}.unit{flex:none;gap:0 7px;font-size:15px}.top{gap:12px}
  #volbar{position:relative;flex-basis:70px;height:52px;gap:1px}#volbar svg{position:absolute;top:0;left:0}
- #pedals{padding:12px}.guard{border-radius:18px 26px 20px 34px;padding:36px 14px 26px}.pedal{justify-content:space-around}
- .clip{width:100%;justify-content:center;gap:12px}#pos button{padding:0 7px}header a{padding:0 9px}
+ header a{padding:0 9px}
+ /* The scope comes first, so the wave stays in view while you turn the knobs. */
+ #pedals{grid-template:"head" auto "bench" auto "six" auto "paper" auto/minmax(0,1fr);gap:16px}.six{width:min(100%,520px);justify-self:center;margin-top:56px}
+ .bench{width:100%;margin-top:0;gap:16px;justify-self:center}.tube{width:min(100%,260px)}.panel{gap:12px}.panel .dymo{letter-spacing:.06em;font-size:14px}.panel .key{padding:0 14px 0 12px}
+ .paper{margin:14px 0 0;padding:30px 28px 36px 34px;justify-self:center}
 }
+@media(prefers-reduced-motion:reduce){.case,.eye g,.led,#stomp .cap{transition:none}}

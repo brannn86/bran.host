@@ -7,3 +7,4 @@
 - **Add a song:** put the MP3 in `public/songs/`, then set `song: /songs/name.mp3` and `songTitle: Name` in the project.
 - **Use a photo:** put it in `public/art/`, then replace `drawing` with `image: /art/name.jpg`.
 - **Add a pedal:** add `src/content/pedals/name.md`. Its sound needs its own circuit in `src/scripts/pedals.js`.
+- **Repaint the 666:** change the colours in `tools/paint.mjs`, then run `node tools/paint.mjs`.

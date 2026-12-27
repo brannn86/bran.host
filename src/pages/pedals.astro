@@ -3,30 +3,70 @@ import { getCollection, render } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Header from '../layouts/Header.astro';
 
-// shortcut: only the first pedal is playable, because each pedal needs its own circuit in scripts/pedals.js.
-const pedals = (await getCollection('pedals')).sort((a, b) => a.data.order - b.data.order);
-const { Content } = await render(pedals[0]);
+// shortcut: only the first pedal is shown, because each pedal needs its own circuit in scripts/pedals.js.
+const pedal = (await getCollection('pedals')).sort((a, b) => a.data.order - b.data.order)[0];
+const { Content } = await render(pedal);
+const modes = ['LED', 'SI', 'SCH', 'GE', 'MIX', 'BOOST'];
+
+// Torn paper: the same jagged outline twice, the lower one a little bigger, so the white fibres show.
+const tear = (inset: number) => {
+  let s = 5; const r = () => (s = s * 16807 % 2147483647) / 2147483647, n = 44, p: string[] = [];
+  const d = (i: number, deep: number) => (inset + (.35 + .65 * Math.abs(Math.sin(i * 1.7))) * r() * deep).toFixed(1) + 'px';
+  for (let i = 0; i <= n; i++) p.push(`${(i / n * 100).toFixed(1)}% ${d(i, 9)}`);
+  for (let i = 1; i < 26; i++) p.push(`calc(100% - ${d(i, 7)}) ${(i / 26 * 100).toFixed(1)}%`);
+  for (let i = n; i >= 0; i--) p.push(`${(i / n * 100).toFixed(1)}% calc(100% - ${d(i, 20)})`);
+  for (let i = 25; i > 0; i--) p.push(`${d(i, 5)} ${(i / 26 * 100).toFixed(1)}%`);
+  return `polygon(${p.join(',')})`;
+};
 ---
 <Base title="Pedalboard, bran.host" description="Pedals Bran built, playable in the browser.">
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="mix" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="20"><stop offset=".5" style="stop-color:var(--m1)" /><stop offset=".5" style="stop-color:var(--m2)" /></linearGradient></defs></svg>
-  <section id="pedals"><canvas id="wear" aria-hidden="true"></canvas>
-    <div class="guard">
-      <b class="screw" style="left:14px;top:12px"></b><b class="screw" style="right:20px;top:12px"></b><b class="screw" style="left:12px;bottom:12px"></b><b class="screw odd" style="right:26px;bottom:14px"></b>
-      <Header title="Pedalboard" current="pedals" />
-      <div class="glass">
-        <div class="read"><div id="pname" data-text={pedals[0].data.title}></div><div id="pdesc"><Content /></div><canvas id="scope" role="img" aria-label="Oscilloscope showing how the selected diodes clip the wave"></canvas></div>
-        <div class="pic"><canvas id="part" width="240" height="180" role="img" aria-label="Drawing of the pedal"></canvas></div>
-      </div>
-      <div class="slots">{pedals.map((p, i) => <span class:list={{ is: i === 0 }}>{p.data.title}</span>)}<span>Empty, for now</span></div>
-      <div class="pedal">
-        <div class="k"><i></i><input id="dist" type="range" min="0" max="100" aria-label="Distortion" /><span class="tape">distortion</span></div>
-        <div class="k"><i></i><input id="filt" type="range" min="0" max="100" aria-label="Filter, higher is darker" /><span class="tape">filter</span></div>
-        <div class="k"><i></i><input id="vol" type="range" min="0" max="100" aria-label="Volume" /><span class="tape">volume</span></div>
-        <div class="clip"><div class="k"><i></i><input id="sw" data-wheel="1" type="range" min="0" max="5" aria-label="Clipping switch" /><span class="tape">clipping</span></div><div id="pos"></div></div>
-        <button class="key" id="play" aria-pressed="false">Play riff</button>
-        <div class="stomp"><span class="led on" id="led"></span><button id="stomp" aria-label="Pedal on" aria-pressed="true"></button><span class="tape">on / off</span></div>
-      </div>
+  <section id="pedals">
+    <Header title="Pedalboard" current="pedals" />
+
+    <div class="six off" id="six">
+      <b class="jack" id="out" style="left:26%"></b><b class="jack" style="left:74%"></b>
+      <div class="case"></div>
+      {[['dist', 'GAIN', 'TONE', 'Gain', 18.8, 21.9], ['vol', 'VOL', 'VOLUME', 'Volume', 81.4, 21.8]].map(([id, tape, cap, label, x, y]) => <>
+        <span class="dymo" style={`left:${x}%`} aria-hidden="true">{tape}</span>
+        <div class="k strat" style={`left:${x}%;top:${y}%`}>
+          <i><svg viewBox="-100 -100 200 200" aria-hidden="true">
+            <circle r="100" fill="#131214" /><circle r="70" fill="none" stroke="#2b292c" stroke-width="12" stroke-dasharray="1.6 3" />
+            {/* The number that points at the tape is the setting, like on a guitar. */}
+            {Array.from({ length: 11 }, (_, n) => <text y="-80" transform={`rotate(${135 - n * 27})`}>{n}</text>)}
+            <circle r="62" fill="#a8a3aa" /><text class="cap" y="9">{cap}</text>
+          </svg></i>
+          <input id={id} type="range" min="0" max="100" aria-label={label} />
+        </div>
+      </>)}
+      <span class="dymo" style="left:50.6%" aria-hidden="true">FILT</span>
+      <div class="k plain" style="left:50.6%;top:20%"><i><svg viewBox="-100 -100 200 200" aria-hidden="true"><circle r="100" fill="#121113" /><circle r="78" fill="#9f9aa2" /><circle cy="-62" r="8" fill="#f3efe6" /></svg></i><input id="filt" type="range" min="0" max="100" aria-label="Filter, higher is darker" /></div>
+      <div class="k rotary" style="left:49.2%;top:40.2%"><i><svg viewBox="-100 -100 200 200" aria-hidden="true"><circle r="100" fill="#121113" /><path d="M0-90C14-60 60-44 60 4A60 60 0 0 1-60 4C-60-44-14-60 0-90Z" fill="#eab21c" stroke="#8f6508" stroke-width="5" /></svg></i><input id="sw" data-wheel="1" type="range" min="0" max="5" aria-label="Clipping switch" /></div>
+
+      <svg class="sixes" viewBox="0 0 200 760" aria-hidden="true"><defs><path id="six-ink" d="M46-112C18-104-12-76-38-32C-58 4-58 50-36 84C-20 102 14 102 38 84C62 62 60 20 28 4C2-6-34 12-46 46" /></defs>
+        <use href="#six-ink" transform="translate(108 122) rotate(-5)" /><use href="#six-ink" transform="translate(84 370) rotate(4)" /><use href="#six-ink" transform="translate(108 618) rotate(-3)" /></svg>
+      <div class="modes" id="pos">{modes.map((m, i) => <button data-i={i}><span>{i + 1}</span>{m}</button>)}</div>
+
+      <svg class="eye" viewBox="-110 -100 220 170" aria-hidden="true"><g class="lid"><path d="M-98 0Q0-112 98 0Q0 116-98 0Z" /></g><g class="lash"><path d="M-60-44L-78-70M-25-60L-34-90M26-60L36-90M60-44L78-70" /></g></svg>
+      <span class="led" aria-hidden="true"></span>
+      <button id="stomp" aria-label="Pedal on" aria-pressed="false"><svg viewBox="-100 -100 200 200" aria-hidden="true">
+        <defs><linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f1eff2" /><stop offset=".5" stop-color="#98939b" /><stop offset="1" stop-color="#5d5960" /></linearGradient></defs>
+        <circle r="99" fill="#a29da6" stroke="#5d5960" stroke-width="2" /><path d="M0-80L69-40V40L0 80L-69 40V-40Z" fill="url(#metal)" stroke="#3a373c" stroke-width="3" /><circle r="62" fill="#4b474e" />
+        <g class="cap"><circle r="55" fill="url(#metal)" /><circle r="42" fill="#c9c4cb" /><ellipse cx="-12" cy="-15" rx="17" ry="12" fill="#fff" opacity=".55" /></g></svg></button>
     </div>
+
+    <div class="bench">
+      <div class="panel">
+        <span class="dymo" id="mode"></span>
+        <button class="key" id="play" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l14 8-14 8z" /></svg><span>Play riff</span></button>
+        <b id="bnc" aria-hidden="true"></b>
+      </div>
+      <div class="tube"><canvas id="scope" role="img" aria-label="Oscilloscope showing how the selected diodes clip the wave"></canvas></div>
+    </div>
+
+    <div class="paper"><div style={`clip-path:${tear(0)}`}></div><div style={`clip-path:${tear(3)}`}></div>
+      <h2>{pedal.data.title}</h2><Content /><p id="note" aria-live="polite"></p></div>
+
+    <svg id="cable" aria-hidden="true"><path /><path /><path /></svg>
   </section>
 </Base>
 <script>import '../scripts/pedals.js';</script>
